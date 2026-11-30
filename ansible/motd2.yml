@@ -1,0 +1,18 @@
+---
+- name: Set motd with host IP, hostname and a wish
+  hosts: web
+  become: true
+  vars:
+    motd_text: |
+      Host: {{ ansible_facts['hostname'] }}
+      IP:   {{ ansible_facts['default_ipv4']['address'] | default('no default IPv4') }}
+      Have a nice day, sysadmin!
+
+  tasks:
+    - name: Set /etc/motd from variable with facts
+      ansible.builtin.copy:
+        content: "{{ motd_text }}"
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: "0644"

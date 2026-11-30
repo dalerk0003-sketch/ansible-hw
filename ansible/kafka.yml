@@ -1,0 +1,29 @@
+---
+- name: Download and unpack Apache Kafka
+  hosts: web
+  become: true
+  vars:
+    kafka_version: "3.9.1"
+    kafka_url: "https://archive.apache.org/dist/kafka/{{ kafka_version }}/kafka-{{ kafka_version }}-src.tgz"
+    kafka_archive: "/tmp/kafka-{{ kafka_version }}-src.tgz"
+    kafka_dir: "/opt/kafka"
+
+  tasks:
+    - name: Download Kafka archive
+      ansible.builtin.get_url:
+        url: "{{ kafka_url }}"
+        dest: "{{ kafka_archive }}"
+        mode: "0644"
+        timeout: 120
+
+    - name: Create directory for unpacking
+      ansible.builtin.file:
+        path: "{{ kafka_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Unpack Kafka archive
+      ansible.builtin.unarchive:
+        src: "{{ kafka_archive }}"
+        dest: "{{ kafka_dir }}"
+        remote_src: true

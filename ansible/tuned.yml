@@ -1,0 +1,19 @@
+---
+- name: Install and enable tuned
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install tuned package
+      ansible.builtin.apt:
+        name: tuned
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 600
+
+    - name: Start tuned and enable it at boot
+      ansible.builtin.systemd_service:
+        name: tuned
+        state: started
+        enabled: true

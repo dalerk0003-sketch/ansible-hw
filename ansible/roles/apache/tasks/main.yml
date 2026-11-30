@@ -1,0 +1,45 @@
+---
+- name: Install Apache
+  ansible.builtin.apt:
+    name: apache2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 600
+
+- name: Deploy Apache site config
+  ansible.builtin.template:
+    src: 000-default.conf.j2
+    dest: /etc/apache2/sites-available/000-default.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Apache
+
+- name: Deploy index.html with host facts
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Open HTTP port in firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ apache_port | string }}"
+    proto: tcp
+
+- name: Start Apache and enable at boot
+  ansible.builtin.systemd_service:
+    name: apache2
+    state: started
+    enabled: true
+
+- name: Apply pending restarts before the check
+  ansible.builtin.meta: flush_handlers
+
+- name: Check that the site answers 200
+  ansible.builtin.uri:
+    url: "http://localhost:{{ apache_port }}"
+    status_code: 200

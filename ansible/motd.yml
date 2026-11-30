@@ -1,0 +1,15 @@
+---
+- name: Change system greeting (motd)
+  hosts: web
+  become: true
+  vars:
+    motd_text: "Welcome! This server is managed by Ansible. Unauthorized access is prohibited."
+
+  tasks:
+    - name: Set /etc/motd from variable
+      ansible.builtin.copy:
+        content: "{{ motd_text }}\n"
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: "0644"

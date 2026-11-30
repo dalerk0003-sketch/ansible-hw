@@ -1,0 +1,14 @@
+{% set disks = ansible_facts['devices'] | dict2items | selectattr('key', 'match', '^(sd|vd|nvme|xvd)') | sort(attribute='key') | list %}
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>{{ ansible_facts['hostname'] }}</title></head>
+<body>
+<h1>{{ ansible_facts['hostname'] }}</h1>
+<ul>
+  <li>CPU: {{ ansible_facts['processor'][2] }} ({{ ansible_facts['processor_vcpus'] }} vCPU)</li>
+  <li>RAM: {{ ansible_facts['memtotal_mb'] }} MB</li>
+  <li>First disk: {{ disks[0].key if disks else 'n/a' }} - {{ disks[0].value.size if disks else 'n/a' }}</li>
+  <li>IP: {{ ansible_facts['default_ipv4']['address'] | default('n/a') }}</li>
+</ul>
+</body>
+</html>
